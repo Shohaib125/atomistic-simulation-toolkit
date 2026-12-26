@@ -55,6 +55,32 @@ the diffusion coefficient.
 The physical time interval between saved frames
 must be configured according to the simulation settings.
 
+
+## Periodic Boundary Conditions
+
+The toolkit includes a trajectory unwrapping utility
+for reconstructing continuous atomic trajectories from
+wrapped coordinates.
+
+Example:
+
+```python
+from atomistic_simulation_toolkit.io import unwrap_positions
+
+unwrapped = unwrap_positions(
+    positions,
+    box_lengths=[10, 10, 10]
+)
+```
+
+The implementation uses the minimum-image convention
+and currently assumes a fixed orthorhombic simulation box.
+
+The displacement between consecutive saved frames must
+be sufficiently small to reconstruct the correct trajectory.
+For highly mobile atoms or infrequent trajectory output,
+unwrapping from wrapped coordinates may become ambiguous.
+
 ## Project Structure
 
 ```text
