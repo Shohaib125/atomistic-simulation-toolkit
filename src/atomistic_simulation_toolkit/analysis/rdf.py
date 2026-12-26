@@ -88,7 +88,8 @@ def calculate_rdf(
     )
 
     ideal_pairs = (
-        n_atoms * density * shell_volumes / 2.0
+    n_atoms * (n_atoms - 1) * shell_volumes
+    / (2.0 * volume)
     )
 
     rdf = counts / ideal_pairs
