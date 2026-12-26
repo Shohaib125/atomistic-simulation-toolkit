@@ -1,0 +1,10 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it."
+title: "Atomistic Simulation Toolkit"
+type: software
+authors:
+  - family-names: "Monju"
+    given-names: "Shohaib Ibne"
+repository-code: "https://github.com/Shohaib125/atomistic-simulation-toolkit"
+license: MIT
+version: 0.1.0
