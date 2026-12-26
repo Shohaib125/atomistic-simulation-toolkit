@@ -55,9 +55,6 @@ def test_diffusion_coefficient_1d():
 # ============================================================
 
 def test_diffusion_coefficient_non_unit_time_step():
-    # MSD increases by 0.75 per frame.
-    # Physical time between frames = 0.5.
-    #
     # MSD slope = 0.75 / 0.5 = 1.5
     # In 1D: D = 1.5 / 2 = 0.75
 
@@ -96,9 +93,7 @@ def test_diffusion_coefficient_scales_with_time_step():
 # ============================================================
 
 def test_diffusion_coefficient_custom_start():
-    # Initial points are outside the selected fitting interval.
     # Selected region has slope = 2.
-    #
     # D = 2 / (2 * 2) = 0.5
 
     msd = np.array([0, 100, 4, 6, 8, 10])
@@ -129,16 +124,15 @@ def test_diffusion_coefficient_custom_start_and_end():
 
 def test_diffusion_coefficient_linear_regression_with_noise():
     # Underlying MSD slope = 1.5.
-    # The added noise is symmetric and does not change
-    # the fitted linear slope.
+    # Symmetric deviations preserve the fitted slope.
     #
     # D = 1.5 / (2 * 3) = 0.25
 
     msd = np.array([
         0.1,
-        1.4,
+        1.3,
         3.2,
-        4.4,
+        4.3,
         6.1
     ])
 
