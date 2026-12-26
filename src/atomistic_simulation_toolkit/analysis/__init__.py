@@ -1,9 +1,10 @@
+"""Analysis tools for atomistic simulations."""
 
-"""
-Analysis modules for atomistic simulation data.
+from .msd import calculate_msd, calculate_time_averaged_msd
+from .diffusion import calculate_diffusion_coefficient
 
-Planned modules include:
-- Mean Squared Displacement (MSD)
-- Radial Distribution Function (RDF)
-- Energy analysis
-"""
+__all__ = [
+    "calculate_msd",
+    "calculate_time_averaged_msd",
+    "calculate_diffusion_coefficient",
+]
