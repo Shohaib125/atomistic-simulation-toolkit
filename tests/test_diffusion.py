@@ -139,7 +139,8 @@ def test_diffusion_coefficient_linear_regression_with_noise():
     result = calculate_diffusion_coefficient(
         msd,
         time_step=1,
-        dimension=3
+        dimension=3,
+        start=0
     )
 
     assert result == pytest.approx(0.25)
