@@ -6,10 +6,36 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "atomistic-simulation-toolkit"
 version = "0.1.0"
-description = "Python tools for atomistic simulation analysis"
+description = "Python tools for atomistic simulation analysis and computational materials science"
 readme = "README.md"
 license = {file = "LICENSE"}
 requires-python = ">=3.9"
+
+keywords = [
+    "atomistic simulation",
+    "molecular dynamics",
+    "materials science",
+    "computational materials science",
+    "LAMMPS",
+    "diffusion",
+    "radial distribution function",
+    "trajectory analysis"
+]
+
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Science/Research",
+    "Topic :: Scientific/Engineering",
+    "Topic :: Scientific/Engineering :: Physics",
+    "Topic :: Scientific/Engineering :: Chemistry",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.9",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Operating System :: OS Independent"
+]
+
 dependencies = [
     "numpy>=1.23"
 ]
@@ -19,6 +45,11 @@ dev = [
     "pytest>=7.0",
     "matplotlib>=3.6"
 ]
+
+[project.urls]
+Homepage = "https://github.com/Shohaib125/atomistic-simulation-toolkit"
+Repository = "https://github.com/Shohaib125/atomistic-simulation-toolkit"
+Issues = "https://github.com/Shohaib125/atomistic-simulation-toolkit/issues"
 
 [tool.setuptools.packages.find]
 where = ["src"]
