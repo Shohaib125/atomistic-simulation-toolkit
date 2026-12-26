@@ -5,6 +5,20 @@ type: software
 authors:
   - family-names: "Monju"
     given-names: "Shohaib Ibne"
+abstract: >-
+  Atomistic Simulation Toolkit is an open-source Python package providing
+  computational tools for atomistic simulation analysis and computational
+  materials science. Its functionality includes mean squared displacement
+  calculations, diffusion coefficient estimation, radial distribution
+  function calculations, LAMMPS trajectory reading, and periodic boundary
+  trajectory unwrapping.
+keywords:
+  - atomistic simulation
+  - computational materials science
+  - molecular dynamics
+  - trajectory analysis
+  - diffusion
+  - radial distribution function
 repository-code: "https://github.com/Shohaib125/atomistic-simulation-toolkit"
 license: MIT
 version: 0.1.0
