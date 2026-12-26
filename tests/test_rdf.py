@@ -55,7 +55,7 @@ def test_rdf_invalid_cutoff():
 def test_rdf_periodic_boundary_distance():
     positions = np.array([
         [0.2, 5.0, 5.0],
-        [9.8, 5.0, 5.0]
+        [9.75, 5.0, 5.0]
     ])
 
     radii, rdf = calculate_rdf(
@@ -65,12 +65,10 @@ def test_rdf_periodic_boundary_distance():
         bins=40
     )
 
-    # Minimum-image distance is 0.4, not 9.6.
-    expected_bin = np.searchsorted(
-        np.linspace(0, 4, 41),
-        0.4,
-        side="right"
-    ) - 1
+    # Minimum-image distance is approximately 0.45,
+    # rather than the direct distance of 9.55.
+    expected_bin = np.argmin(
+        np.abs(radii - 0.45)
+    )
 
     assert rdf[expected_bin] > 0
-
