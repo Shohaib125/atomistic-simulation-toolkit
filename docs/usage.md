@@ -6,14 +6,13 @@ This guide introduces the installation and available functionality of Atomistic 
 
 ### Requirements
 
-- Python 3.9 or newer
-- NumPy 1.23 or newer
+- Python 3.9 or newer.
+- NumPy 1.23 or newer.
 
 ### Clone the repository
 
 ```bash
 git clone https://github.com/Shohaib125/atomistic-simulation-toolkit.git
-
 cd atomistic-simulation-toolkit
 ```
 
@@ -22,14 +21,19 @@ cd atomistic-simulation-toolkit
 For standard installation:
 
 ```bash
-pip install -e .
+python -m pip install -e .
 ```
 
 For development, including testing and plotting dependencies:
 
 ```bash
-pip install -e ".[dev]"
+python -m pip install -e ".[dev]"
 ```
+
+Development dependencies include:
+
+- pytest
+- matplotlib
 
 ## 2. Mean Squared Displacement (MSD)
 
@@ -80,9 +84,15 @@ The result represents the mean squared displacement at each frame relative to th
 
 **Note:** This example uses a single atom moving along the x-direction. The coordinates and resulting MSD are expressed in consistent squared length units.
 
+### Time-origin-averaged MSD
+
+The toolkit also provides `calculate_time_averaged_msd` for calculating MSD using multiple available time origins.
+
+This approach can provide additional statistical sampling compared with calculating displacement only relative to the first frame.
+
 ## 3. Diffusion Analysis
 
-The toolkit provides diffusion coefficient estimation from Mean Squared Displacement data using the Einstein relation.
+The toolkit estimates diffusion coefficients from Mean Squared Displacement data using the Einstein relation.
 
 For a system with dimensionality \(d\):
 
@@ -102,14 +112,45 @@ The implementation supports:
 - Linear regression of the MSD–time relationship.
 - Diffusion coefficient estimation.
 - One-dimensional, two-dimensional, and three-dimensional systems.
+- Selection of a fitting interval using `start` and `end`.
 
-For physically meaningful diffusion coefficients, the fitting region should correspond to the appropriate long-time linear regime of the MSD curve.
+### Example
 
-The time values must represent physical elapsed simulation time rather than merely frame indices.
+```python
+import numpy as np
+
+from atomistic_simulation_toolkit.analysis.diffusion import (
+    calculate_diffusion_coefficient
+)
+
+msd = np.array([0, 1.5, 3, 4.5, 6])
+
+diffusion_coefficient = calculate_diffusion_coefficient(
+    msd,
+    time_step=1.0,
+    dimension=3
+)
+
+print(diffusion_coefficient)
+```
+
+Expected output:
+
+```text
+0.25
+```
+
+The `time_step` argument represents the physical time interval between consecutive saved MSD values, not necessarily the integration timestep used by the molecular dynamics simulation.
+
+The default fitting interval starts at index 1. The `start` and `end` parameters can be adjusted to select an appropriate fitting region.
+
+For physically meaningful diffusion coefficients, the selected region should correspond to the appropriate long-time linear regime of the MSD curve.
 
 ## 4. Radial Distribution Function (RDF)
 
 The Radial Distribution Function characterises the spatial distribution of atoms relative to a reference atom.
+
+The RDF, \(g(r)\), describes how atomic density varies as a function of distance from a reference particle compared with an ideal uniform distribution.
 
 The toolkit provides:
 
@@ -117,8 +158,6 @@ The toolkit provides:
 - Minimum-image distance handling.
 - Orthorhombic periodic simulation box support.
 - Configurable radial histogram bins.
-
-The RDF, \(g(r)\), describes how atomic density varies as a function of distance from a reference particle compared with an ideal uniform distribution.
 
 It is useful for investigating:
 
@@ -138,6 +177,7 @@ Supported functionality includes:
 - Reading multiple trajectory frames.
 - Extracting atomic coordinates and simulation timesteps.
 - Processing common Cartesian and scaled coordinate formats.
+- Handling supported unwrapped coordinate and periodic image flag formats.
 
 An example workflow is available in:
 
@@ -225,7 +265,7 @@ The project uses pytest for automated testing.
 Run the complete test suite from the repository root:
 
 ```bash
-pytest
+python -m pytest
 ```
 
 The test suite includes modules covering:
@@ -236,7 +276,7 @@ The test suite includes modules covering:
 - LAMMPS trajectory reading.
 - Trajectory processing and periodic boundary handling.
 
-Automated testing is also configured through GitHub Actions.
+Automated testing is also configured through GitHub Actions, with a Python version matrix covering Python 3.9 through 3.13.
 
 ## 9. Current Limitations
 
