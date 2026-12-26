@@ -96,9 +96,6 @@ ITEM: ATOMS id xs ys zs
     path = create_dump(tmp_path, content)
     frames = read_lammps_dump(path)
 
-    # x = 5 + 0.5 * 10 = 10
-    # y = -10 + 0.5 * 20 = 0
-    # z = 20 + 0.5 * 30 = 35
     np.testing.assert_allclose(
         frames[0]["positions"],
         [[10, 0, 35]]
@@ -129,6 +126,118 @@ ITEM: ATOMS id xu yu zu
     np.testing.assert_allclose(
         frames[0]["positions"],
         [[12.5, -1.0, 3.0]]
+    )
+
+
+def test_unwrapped_cartesian_coordinates_take_priority(tmp_path):
+    content = """ITEM: TIMESTEP
+0
+ITEM: NUMBER OF ATOMS
+1
+ITEM: BOX BOUNDS pp pp pp
+0 10
+0 10
+0 10
+ITEM: ATOMS id x y z xu yu zu
+1 2 3 4 12 13 14
+"""
+
+    path = create_dump(tmp_path, content)
+    frames = read_lammps_dump(path)
+
+    np.testing.assert_allclose(
+        frames[0]["positions"],
+        [[12, 13, 14]]
+    )
+
+
+def test_unwrapped_scaled_coordinates(tmp_path):
+    content = """ITEM: TIMESTEP
+0
+ITEM: NUMBER OF ATOMS
+1
+ITEM: BOX BOUNDS pp pp pp
+5 15
+-10 10
+20 50
+ITEM: ATOMS id xsu ysu zsu
+1 1.5 -0.5 2.0
+"""
+
+    path = create_dump(tmp_path, content)
+    frames = read_lammps_dump(path)
+
+    np.testing.assert_allclose(
+        frames[0]["positions"],
+        [[20, -20, 80]]
+    )
+
+
+def test_cartesian_image_flags_reconstruct_unwrapped_positions(tmp_path):
+    content = """ITEM: TIMESTEP
+0
+ITEM: NUMBER OF ATOMS
+1
+ITEM: BOX BOUNDS pp pp pp
+0 10
+0 10
+0 10
+ITEM: ATOMS id x y z ix iy iz
+1 2.0 3.0 4.0 1 -1 2
+"""
+
+    path = create_dump(tmp_path, content)
+    frames = read_lammps_dump(path)
+
+    np.testing.assert_allclose(
+        frames[0]["positions"],
+        [[12, -7, 24]]
+    )
+
+
+def test_scaled_image_flags_with_nonzero_box_origin(tmp_path):
+    content = """ITEM: TIMESTEP
+0
+ITEM: NUMBER OF ATOMS
+1
+ITEM: BOX BOUNDS pp pp pp
+5 15
+-10 10
+20 50
+ITEM: ATOMS id xs ys zs ix iy iz
+1 0.25 0.5 0.75 1 -1 2
+"""
+
+    path = create_dump(tmp_path, content)
+    frames = read_lammps_dump(path)
+
+    np.testing.assert_allclose(
+        frames[0]["positions"],
+        [[17.5, -20, 102.5]]
+    )
+
+
+def test_atom_ids_are_sorted(tmp_path):
+    content = """ITEM: TIMESTEP
+0
+ITEM: NUMBER OF ATOMS
+3
+ITEM: BOX BOUNDS pp pp pp
+0 10
+0 10
+0 10
+ITEM: ATOMS id x y z
+30 3 0 0
+10 1 0 0
+20 2 0 0
+"""
+
+    path = create_dump(tmp_path, content)
+    frames = read_lammps_dump(path)
+
+    np.testing.assert_allclose(
+        frames[0]["positions"],
+        [[1, 0, 0], [2, 0, 0], [3, 0, 0]]
     )
 
 
@@ -202,5 +311,119 @@ ITEM: ATOMS id x y z
 
     path = create_dump(tmp_path, content)
 
-    with pytest.raises(ValueError, match="unique integers"):
+    with pytest.raises(ValueError, match="unique"):
+        read_lammps_dump(path)
+
+
+def test_non_integer_image_flags_rejected(tmp_path):
+    content = """ITEM: TIMESTEP
+0
+ITEM: NUMBER OF ATOMS
+1
+ITEM: BOX BOUNDS pp pp pp
+0 10
+0 10
+0 10
+ITEM: ATOMS id x y z ix iy iz
+1 1 2 3 0.5 0 0
+"""
+
+    path = create_dump(tmp_path, content)
+
+    with pytest.raises(ValueError, match="Image flags must be integers"):
+        read_lammps_dump(path)
+
+
+def test_non_finite_coordinates_rejected(tmp_path):
+    content = """ITEM: TIMESTEP
+0
+ITEM: NUMBER OF ATOMS
+1
+ITEM: BOX BOUNDS pp pp pp
+0 10
+0 10
+0 10
+ITEM: ATOMS id x y z
+1 nan 2 3
+"""
+
+    path = create_dump(tmp_path, content)
+
+    with pytest.raises(ValueError, match="non-finite"):
+        read_lammps_dump(path)
+
+
+def test_invalid_box_length_rejected(tmp_path):
+    content = """ITEM: TIMESTEP
+0
+ITEM: NUMBER OF ATOMS
+1
+ITEM: BOX BOUNDS pp pp pp
+0 10
+0 10
+5 5
+ITEM: ATOMS id x y z
+1 1 2 3
+"""
+
+    path = create_dump(tmp_path, content)
+
+    with pytest.raises(ValueError, match="Box lengths must be positive"):
+        read_lammps_dump(path)
+
+
+def test_non_integer_timestep_rejected(tmp_path):
+    content = """ITEM: TIMESTEP
+1.5
+ITEM: NUMBER OF ATOMS
+1
+ITEM: BOX BOUNDS pp pp pp
+0 10
+0 10
+0 10
+ITEM: ATOMS id x y z
+1 1 2 3
+"""
+
+    path = create_dump(tmp_path, content)
+
+    with pytest.raises(ValueError, match="Invalid timestep"):
+        read_lammps_dump(path)
+
+
+def test_non_integer_atom_id_rejected(tmp_path):
+    content = """ITEM: TIMESTEP
+0
+ITEM: NUMBER OF ATOMS
+1
+ITEM: BOX BOUNDS pp pp pp
+0 10
+0 10
+0 10
+ITEM: ATOMS id x y z
+1.5 1 2 3
+"""
+
+    path = create_dump(tmp_path, content)
+
+    with pytest.raises(ValueError, match="Atom IDs must be unique integers"):
+        read_lammps_dump(path)
+
+
+def test_missing_coordinate_columns_rejected(tmp_path):
+    content = """ITEM: TIMESTEP
+0
+ITEM: NUMBER OF ATOMS
+1
+ITEM: BOX BOUNDS pp pp pp
+0 10
+0 10
+0 10
+ITEM: ATOMS id type
+1 1
+"""
+
+    path = create_dump(tmp_path, content)
+
+    with pytest.raises(ValueError, match="No supported coordinate columns"):
         read_lammps_dump(path)
