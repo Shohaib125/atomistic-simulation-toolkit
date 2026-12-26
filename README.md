@@ -1,70 +1,103 @@
 # Atomistic Simulation Toolkit
 
-**Open-source Python tools and educational workflows for atomistic simulation analysis and computational materials science.**
+**An open-source Python toolkit for atomistic simulation analysis and computational materials science.**
+
+[![Python Tests](https://github.com/Shohaib125/atomistic-simulation-toolkit/actions/workflows/tests.yml/badge.svg)](https://github.com/Shohaib125/atomistic-simulation-toolkit/actions/workflows/tests.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
 ## Overview
 
-Atomistic Simulation Toolkit is an open-source project aimed at developing practical Python-based tools for analysing atomistic simulations and exploring materials properties.
+Atomistic Simulation Toolkit is an open-source Python project designed to provide practical and reusable tools for analysing atomistic simulations and investigating materials properties.
 
-The project focuses on bridging the gap between the physical principles of computational materials science and their practical implementation through scientific programming.
+The project aims to connect the physical principles of computational materials science with reproducible scientific programming workflows.
 
-It is intended to support students, researchers, and computational materials scientists working with molecular dynamics simulations and atomistic modelling.
+It is intended for students, researchers and computational materials scientists working with molecular dynamics simulations, atomistic modelling and materials analysis.
 
-## Project Objectives
+## Current Features
 
-- Develop reusable Python tools for atomistic simulation analysis.
-- Simplify the extraction and interpretation of physical properties from simulation data.
-- Provide reproducible examples and workflows for computational materials research.
-- Connect theoretical concepts with practical computational implementations.
-- Encourage open-source collaboration and knowledge sharing.
+### 1. Mean Squared Displacement (MSD)
 
-## Available Features
+- Initial-frame MSD calculation.
+- Time-origin-averaged MSD calculation.
+- Support for multi-atom trajectories.
+- Input validation and numerical array processing.
 
-- Initial-frame Mean Squared Displacement (MSD).
-- Time-origin-averaged MSD.
-- Diffusion coefficient estimation from MSD.
-- Radial Distribution Function (RDF).
+### 2. Diffusion Analysis
+
+- Estimation of diffusion coefficients from MSD data.
+- Linear regression of the MSD-time relationship.
+- Support for one-, two- and three-dimensional systems.
+
+### 3. Radial Distribution Function (RDF)
+
+- Calculation of the radial distribution function for three-dimensional atomic configurations.
+- Minimum-image distance calculation.
+- Orthorhombic periodic simulation box support.
+- Configurable radial histogram bins.
+
+### 4. LAMMPS Integration
+
 - Basic LAMMPS custom dump-file reader.
-- Automated unit testing with pytest.
-- GitHub Actions continuous integration.
+- Extraction of atomic coordinates and simulation timesteps.
+- Support for multiple trajectory frames.
+- Support for common Cartesian and scaled coordinate formats.
 
-## Limitations
+## Project Structure
 
-- RDF currently supports single-component 3D systems.
-- RDF assumes orthorhombic periodic simulation boxes.
-- LAMMPS reader does not yet support triclinic cells.
-- Trajectory unwrapping and advanced atom-selection features
-  are not yet implemented.
+```text
+atomistic-simulation-toolkit/
+│
+├── src/
+│   └── atomistic_simulation_toolkit/
+│       ├── __init__.py
+│       ├── analysis/
+│       │   ├── __init__.py
+│       │   ├── msd.py
+│       │   ├── diffusion.py
+│       │   └── rdf.py
+│       │
+│       └── io/
+│           ├── __init__.py
+│           └── lammps.py
+│
+├── tests/
+│   ├── test_msd.py
+│   ├── test_diffusion.py
+│   ├── test_rdf.py
+│   └── test_lammps.py
+│
+├── examples/
+│   └── msd_demo.py
+│
+├── docs/
+│   └── usage.md
+│
+├── .github/
+│   └── workflows/
+│       └── tests.yml
+│
+├── CITATION.cff
+├── CONTRIBUTING.md
+├── CODE_OF_CONDUCT.md
+├── CHANGELOG.md
+├── LICENSE
+├── README.md
+└── pyproject.toml
+```
 
-## Technology Stack
+## Installation
 
-- Python
-- NumPy
-- SciPy
-- Matplotlib
-- Pandas
-- LAMMPS
-- OVITO
+Clone the repository:
 
-## Development Status
+```bash
+git clone https://github.com/Shohaib125/atomistic-simulation-toolkit.git
 
-**Early development — foundational structure and initial analysis modules are being established.**
+cd atomistic-simulation-toolkit
+```
 
-The project will evolve through small, documented, and tested contributions. Each analytical module will aim to include its underlying physical principles, computational methodology, and practical examples.
+Install the package in editable mode:
 
-## Intended Audience
+```bash
+pip install -e ".[dev]"
+```
 
-- Materials science and engineering students
-- Computational materials researchers
-- Molecular dynamics practitioners
-- Researchers interested in scientific Python workflows
-
-## Contributing
-
-Contributions, suggestions, bug reports, and discussions are welcome.
-
-As the project develops, contribution guidelines and testing procedures will be added to support collaboration.
-
-## License
-
-This project is distributed under the MIT License. See [LICENSE](LICENSE) for details.
