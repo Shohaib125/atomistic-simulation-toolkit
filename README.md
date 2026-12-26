@@ -42,6 +42,19 @@ It is intended for students, researchers and computational materials scientists 
 - Support for multiple trajectory frames.
 - Support for common Cartesian and scaled coordinate formats.
 
+### LAMMPS trajectory analysis example
+
+A demonstration script is available at:
+
+`examples/lammps_msd.py`
+
+The example reads an unwrapped LAMMPS trajectory,
+calculates time-origin-averaged MSD and estimates
+the diffusion coefficient.
+
+The physical time interval between saved frames
+must be configured according to the simulation settings.
+
 ## Project Structure
 
 ```text
