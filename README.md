@@ -7,11 +7,11 @@
 
 ## Overview
 
-Atomistic Simulation Toolkit is an open-source Python project providing reusable tools for analysing atomistic simulations and investigating materials properties.
+Atomistic Simulation Toolkit is an open-source Python project providing reusable computational tools for analysing atomistic simulations and investigating materials properties.
 
-The project aims to bridge the physical principles of computational materials science with reproducible scientific programming workflows.
+The project connects fundamental concepts in computational materials science with practical scientific programming workflows. It focuses on developing modular, validated, and reproducible tools for processing molecular dynamics trajectories and extracting structural and dynamical information.
 
-It is intended for students, researchers, and computational materials scientists working with molecular dynamics simulations, atomistic modelling, and materials analysis.
+The toolkit is intended for students, researchers, and computational materials scientists working with molecular dynamics, atomistic modelling, and materials analysis.
 
 ## Current Features
 
@@ -20,20 +20,22 @@ It is intended for students, researchers, and computational materials scientists
 - Initial-frame MSD calculation.
 - Time-origin-averaged MSD calculation.
 - Support for multi-atom trajectories.
-- Input validation and numerical array processing.
+- Numerical input validation and array processing.
 
 ### 2. Diffusion Analysis
 
 - Estimation of diffusion coefficients using the Einstein relation.
 - Linear regression of the MSD–time relationship.
 - Support for one-, two-, and three-dimensional systems.
+- Configurable fitting intervals.
 
 ### 3. Radial Distribution Function (RDF)
 
-- Calculation of the radial distribution function for three-dimensional atomic configurations.
+- Calculation of the three-dimensional radial distribution function.
 - Minimum-image distance calculation.
 - Orthorhombic periodic simulation box support.
 - Configurable radial histogram bins.
+- Normalisation using the ideal-gas reference pair count.
 
 ### 4. LAMMPS Integration
 
@@ -41,17 +43,18 @@ It is intended for students, researchers, and computational materials scientists
 - Extraction of atomic coordinates and simulation timesteps.
 - Support for multiple trajectory frames.
 - Support for common Cartesian and scaled coordinate formats.
+- Handling of unwrapped coordinates and periodic image flags where supported by the dump format.
 
 ### 5. Periodic Boundary Conditions
 
 - Trajectory unwrapping from wrapped atomic coordinates.
 - Minimum-image displacement handling.
 - Support for fixed orthorhombic simulation boxes.
-- Utilities for reconstructing continuous atomic trajectories.
+- Reconstruction of continuous atomic trajectories from consecutive saved frames.
 
-**Current limitation:** Unwrapping based on consecutive wrapped frames assumes that atomic displacements between saved frames are sufficiently small to identify the correct periodic image. Highly mobile atoms or infrequent trajectory output can make this reconstruction ambiguous.
+**Important limitation:** Unwrapping based on consecutive wrapped frames assumes that atomic displacements between saved frames are smaller than half the box length in every coordinate direction. Otherwise, the correct periodic image cannot be uniquely identified.
 
-The current implementation does not claim general support for triclinic or time-dependent simulation boxes.
+The current implementation does not provide general support for triclinic or time-dependent simulation boxes.
 
 ## Installation
 
@@ -73,28 +76,45 @@ cd atomistic-simulation-toolkit
 Install the package in editable mode:
 
 ```bash
-pip install -e .
+python -m pip install -e .
 ```
 
 For development, including testing and plotting dependencies:
 
 ```bash
-pip install -e ".[dev]"
+python -m pip install -e ".[dev]"
 ```
 
-The development dependencies include:
+Development dependencies include:
 
 - pytest
 - matplotlib
 
-## Usage
+## Quick Start
+
+The toolkit exposes its main analysis and I/O functions directly through the top-level package.
+
+```python
+from atomistic_simulation_toolkit import (
+    calculate_msd,
+    calculate_time_averaged_msd,
+    calculate_diffusion_coefficient,
+    calculate_rdf,
+    read_lammps_dump,
+    unwrap_positions,
+)
+```
+
+Individual functions can also be imported from their respective subpackages.
+
+## Usage Examples
 
 ### Periodic Boundary Trajectory Unwrapping
 
 The toolkit provides a utility for reconstructing continuous trajectories from wrapped atomic coordinates.
 
 ```python
-from atomistic_simulation_toolkit.io import unwrap_positions
+from atomistic_simulation_toolkit import unwrap_positions
 
 unwrapped = unwrap_positions(
     positions,
@@ -104,11 +124,11 @@ unwrapped = unwrap_positions(
 
 Here:
 
-- `positions` represents the wrapped atomic trajectory.
+- `positions` represents the wrapped atomic trajectory with shape `(frames, atoms, 3)`.
 - `box_lengths` specifies the orthorhombic simulation box dimensions.
 - Input coordinates and box lengths must use consistent units.
 
-The unwrapping procedure uses the minimum-image convention to reconstruct continuous atomic displacements.
+The unwrapping procedure applies the minimum-image convention to consecutive-frame displacements and accumulates the corrected displacements over time.
 
 ### LAMMPS Trajectory Analysis
 
@@ -118,7 +138,7 @@ An example workflow is provided in:
 
 The example demonstrates processing LAMMPS trajectory data to calculate time-origin-averaged MSD and estimate diffusion coefficients.
 
-The physical time interval between saved trajectory frames must be determined from the simulation timestep and trajectory output frequency.
+The physical time interval between saved trajectory frames must be determined from the molecular dynamics integration timestep and the trajectory output frequency.
 
 ### Additional Examples
 
@@ -134,9 +154,20 @@ The `examples/` directory contains demonstrations covering:
 
 The mean squared displacement characterises the average squared displacement of atoms over a given time interval.
 
+For an ensemble of \(N\) atoms, the initial-frame MSD can be expressed as:
+
 \[
-MSD(t)=\left\langle|\mathbf r_i(t)-\mathbf r_i(0)|^2\right\rangle
+MSD(t)=\frac{1}{N}\sum_{i=1}^{N}
+\left|\mathbf r_i(t)-\mathbf r_i(0)\right|^2
 \]
+
+where:
+
+- \(N\) is the number of atoms.
+- \(\mathbf r_i(t)\) is the position of atom \(i\) at time \(t\).
+- \(\mathbf r_i(0)\) is its initial position.
+
+Time-origin averaging can additionally improve statistical sampling by evaluating displacements over multiple available time origins.
 
 ### Diffusion Coefficient
 
@@ -149,14 +180,25 @@ D=\frac{1}{2d}\frac{d}{dt}MSD(t)
 where:
 
 - \(D\) is the diffusion coefficient.
-- \(d\) is the dimensionality of the system.
+- \(d\) is the spatial dimensionality.
 - \(t\) is the physical simulation time.
+
+In practical calculations, the derivative is estimated through linear regression over a selected MSD–time interval.
+
+Selecting an appropriate fitting interval is important because short-time ballistic motion and other transient regimes may not represent long-time diffusive behaviour.
 
 ### Radial Distribution Function
 
 The radial distribution function, \(g(r)\), describes the relative probability of finding another particle at a distance \(r\) from a reference particle compared with an ideal uniform distribution at the same density.
 
-It provides information about local atomic structure, coordination, and spatial ordering.
+It provides information about:
+
+- Local atomic structure.
+- Coordination environments.
+- Short-range and medium-range ordering.
+- Characteristic interatomic distances.
+
+The current implementation calculates the RDF from a three-dimensional atomic configuration using minimum-image distances and an orthorhombic periodic simulation box.
 
 ## Project Structure
 
@@ -211,21 +253,30 @@ atomistic-simulation-toolkit/
 
 The project uses pytest for automated testing.
 
-Run the test suite from the repository root:
+Run the complete test suite from the repository root:
 
 ```bash
-pytest
+python -m pytest
 ```
 
-Automated testing is also configured through GitHub Actions.
+Automated testing is configured through GitHub Actions.
 
-The test suite includes checks for the implemented analysis methods, LAMMPS trajectory processing, and periodic boundary handling.
+The continuous integration workflow tests the package across Python 3.9, 3.10, 3.11, 3.12, and 3.13.
+
+The test suite includes checks for:
+
+- MSD calculations and numerical validation.
+- Diffusion coefficient estimation and regression.
+- RDF calculations and periodic distance handling.
+- LAMMPS trajectory parsing.
+- Periodic boundary trajectory unwrapping.
+- Invalid inputs and numerical edge cases.
 
 ## Limitations and Future Development
 
 Atomistic Simulation Toolkit is under active development.
 
-Planned development areas include:
+Potential development directions include:
 
 - Expanded trajectory format support.
 - Improved periodic boundary handling.
