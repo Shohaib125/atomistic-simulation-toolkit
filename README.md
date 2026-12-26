@@ -18,20 +18,23 @@ It is intended to support students, researchers, and computational materials sci
 - Connect theoretical concepts with practical computational implementations.
 - Encourage open-source collaboration and knowledge sharing.
 
-## Planned Features
+## Available Features
 
-The initial development roadmap includes:
+- Initial-frame Mean Squared Displacement (MSD).
+- Time-origin-averaged MSD.
+- Diffusion coefficient estimation from MSD.
+- Radial Distribution Function (RDF).
+- Basic LAMMPS custom dump-file reader.
+- Automated unit testing with pytest.
+- GitHub Actions continuous integration.
 
-| Module | Description |
-|---|---|
-| MSD Analysis | Mean Squared Displacement and diffusion analysis |
-| RDF Analysis | Radial Distribution Function calculations |
-| Energy Analysis | Potential energy, kinetic energy, and temperature analysis |
-| Visualization | Plotting and visual interpretation of simulation results |
-| LAMMPS Integration | Processing and analysing molecular dynamics outputs |
-| OVITO Integration | Structural and trajectory analysis workflows |
+## Limitations
 
-*These features are planned and will be implemented and validated incrementally.*
+- RDF currently supports single-component 3D systems.
+- RDF assumes orthorhombic periodic simulation boxes.
+- LAMMPS reader does not yet support triclinic cells.
+- Trajectory unwrapping and advanced atom-selection features
+  are not yet implemented.
 
 ## Technology Stack
 
